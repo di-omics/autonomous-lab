@@ -1,12 +1,14 @@
 # autonomous-lab
 
-Whether a lab can close a loop from hypothesis to evidence, and which leg breaks first.
+Whether a lab can close a loop from hypothesis to evidence, and which stage breaks first.
 
 [plr-reverse-engineer](https://github.com/di-omics/plr-reverse-engineer) brings lab
 instruments under PyLabRobot control one at a time.
 `plr-tested` *(private)* is the PyLabRobot code that has actually been run on real
 hardware. Its evidence manifest ships in this repo, so the status, run-card and
-confirm-token claims below can be checked with `autonomous-lab doctor` and no checkout. This asks the question that only makes sense across all of them at once: given the instruments on the bench and the command sets decoded so
+confirm-token claims below can be checked with `autonomous-lab doctor` and no checkout.
+
+This repository asks the question that only makes sense across all of them at once: given the instruments on the bench and the command sets decoded so
 far, how much of a real protocol runs unattended, and what exactly is blocking the rest?
 
 It answers by costing every step against the actual state of the code. Nothing here is
@@ -14,15 +16,15 @@ asserted. The registry is derived from `plr_re.protocolmap.SEEDS`, verdicts are 
 from the resolved `ProtocolMap`, and a step counts as automated only if its command is
 genuinely decoded. There is no field a protocol author can set to declare one.
 
-Executing the protocol is only the first of four things a lab must do. It also has to
+Executing the protocol is only the first of 4 things a lab must do. It also has to
 **measure** a result that means something, **decide** what follows, and **record** it well
-enough to replay. Those three are usually assumed. Here they are computed, against the same
+enough to replay. Those 3 are usually assumed. Here they are computed, against the same
 evidence, and they fail for different reasons than execution does.
 
 ```
 pip install 'autonomous-lab @ git+https://github.com/di-omics/autonomous-lab'
 
-autonomous-lab loop single_cell_genomics      # can this lab close a loop? which leg breaks?
+autonomous-lab loop single_cell_genomics      # can this lab close a loop? which stage breaks?
 
 autonomous-lab stock                          # every instrument, its role, how far its map is
 autonomous-lab ledger single_cell_genomics    # cost a protocol step by step
@@ -47,10 +49,10 @@ checkout wired in via `--plr-tested`:
 
 | | steps | |
 | --- | --- | --- |
-| automated | 3 of 18 | run headless today: two link preflights and the AVITI run-folder read |
+| automated | 3 of 18 | run headless today: 2 link preflights and the AVITI run-folder read |
 | supervised | 2 of 18 | a validated run card exists in plr-tested, gated on a confirm token and an operator |
 | blocked | 8 of 18 | the command is undecoded; the coverage gate refuses the run |
-| manual | 4 of 18 | seating a cartridge, loading a flow cell, and two STAR steps nobody has written a validated script for |
+| manual | 4 of 18 | seating a cartridge, loading a flow cell, and 2 STAR steps nobody has written a validated script for |
 | broken | 1 of 18 | the run card exists, was run on the instrument, and failed |
 
 **An unattended run reaches step 1 of 18 before it stops.** That number, not the 17%
@@ -69,10 +71,10 @@ The reason the numbers are this low is the honest one. Across all 5 reverse-engi
 instruments on plr-re's `main`, **0 of 45 seeded commands are decoded**. Not one of them can be driven
 headlessly, and plr-re's own coverage gate refuses an armed run against an incomplete map.
 The only real instrument contact available today is the AVITI run-folder read, USB
-enumeration, and two socket probes. This tool exists to say that precisely, and to say
+enumeration, and 2 socket probes. This tool exists to say that precisely, and to say
 what would change it.
 
-## Execution is one leg of four
+## Execution is one stage of 4
 
 ```
 $ autonomous-lab loop single_cell_genomics
@@ -88,11 +90,11 @@ $ autonomous-lab loop single_cell_genomics
       5 unobserved custody transfer(s); the record's identity claim is an assertion
 ```
 
-Four legs, four different next actions. That is the whole reason not to collapse this into
+4 stages, 4 different next actions. That is the whole reason not to collapse this into
 one autonomy percentage: EXECUTE means reverse-engineering, MEASURE means an instrument
 that returns a usable number, DECIDE means a detection path for the failures that destroy
 material, RECORD means barcodes or an arm that reports. A lab tracking only autonomy spends
-all four budgets on the first one.
+all 4 budgets on the first one.
 
 ### MEASURE: a gate that cannot fire
 
@@ -101,7 +103,7 @@ reads comes from a step that is blocked, manual, or broken. Both genomics gates 
 state, and the second one is the interesting case:
 
 ```
-$ autonomous-lab qc single_cell_genomics
+$ autonomous-lab qc single_cell_genomics --plr-tested ../plr-tested
 
   UNSATISFIABLE  library_quant_before_flow_cell
       protects   committing a flow cell and a sequencing run to an unquantified library
@@ -113,7 +115,7 @@ $ autonomous-lab qc single_cell_genomics
       library.
 ```
 
-Those are two independent failures and both are reported. The first is loud: no number
+Those are 2 independent failures and both are reported. The first is loud: no number
 arrives, so the gate never fires. The second is quiet and survives fixing the first --
 repair the Tecan tomorrow and the gate starts returning confident passes on libraries that
 are not there, because A260 is the wrong assay for picogram input no matter how well the
@@ -139,7 +141,7 @@ against the real ledger, the real gate readiness, and the real vision capability
 downgrades it when the path does not exist. A failure whose plan says "the QC gate catches
 it" is undetected in practice when that gate is unsatisfiable.
 
-Two are worth reading in full. `bead_pellet_aspirated` destroys the sample completely and
+2 are worth reading in full. `bead_pellet_aspirated` destroys the sample completely and
 silently -- the beads carry the whole library, and every downstream step runs normally on
 an empty well. Its only detection paths are a camera this lab does not have and a
 quantification gate this lab cannot evaluate, so its effective latency is NEVER: the first
@@ -161,8 +163,8 @@ $ autonomous-lab vision
 
 Conditions sort into `visible`, `visible_indirect`, and `invisible`, and that last boundary
 is a claim about physics rather than model quality. No amount of training data separates a
-well of active enzyme from one of denatured enzyme, because the photons are identical. Four
-of this lab's six silent failures are on that side of the line: **buying cameras would not
+well of active enzyme from one of denatured enzyme, because the photons are identical. 4
+of this lab's 6 silent and destructive failures are on that side of the line: **buying cameras would not
 fix them**, and a plan that budgets for cameras to solve them is spending on the wrong
 sensor.
 
@@ -218,8 +220,8 @@ The chain is hash-linked, so an edit or a splice is detectable. That is tamper-e
 security: it proves the record was not changed after the fact and proves nothing about
 whether the events are true.
 
-Custody breaks at exactly the five physical hops the ledger already counts -- resolved from
-that same computation rather than a second list that could disagree. Between two
+Custody breaks at exactly the 5 physical hops the ledger already counts -- resolved from
+that same computation rather than a second list that could disagree. Between 2
 instruments a human carries the plate, no instrument observes the transfer, and the binding
 between the plate now on the deck and the record describing it rests on the human having
 carried the right one. Software cannot close that by being careful. A barcode read at both
@@ -246,7 +248,7 @@ $ autonomous-lab lineage single_cell_genomics
   BLIND MEASUREMENT  read_absorbance on tecan -- reads 96 cell(s) as one number
 ```
 
-The two graphs come apart at pooling. Material is `ADDRESSED` when each unit sits in its
+The 2 graphs come apart at pooling. Material is `ADDRESSED` when each unit sits in its
 own well, `TAGGED` when units share a vessel but carry indices, and `BULK` or `MERGED`
 when neither holds. `BULK` and `MERGED` look identical in a tube and are opposite facts:
 bulk means identity never existed -- cells in a suspension were never individually known,
@@ -255,7 +257,7 @@ thrown away. Pool 96 wells with no index first and no barcode reader, no camera,
 amount of decoding gets it back. That is the one failure in this repo that is permanent at
 the moment it happens.
 
-Three results here are worth more than the verdict.
+3 results here are worth more than the verdict.
 
 **The linchpin is a manual step.** Indexing is the only operation whose effect survives
 pooling, so every per-cell claim the run makes rests on it. In this lab it is
@@ -273,12 +275,12 @@ the plate reader looking at the same tube cannot, and only the sequencer is exem
 
 **Finishing every decode does not fix it.** `ceiling` grants the entire reverse-engineering
 queue and asks what attribution would then be possible. It stops at CLAIMED, because what
-caps it is five plate hops a human carries unobserved. **The EXECUTE budget cannot buy the
-RECORD leg.** That is the same conclusion the custody analysis reaches, arrived at from the
+caps it is 5 plate hops a human carries unobserved. **The EXECUTE budget cannot buy the
+RECORD stage.** That is the same conclusion the custody analysis reaches, arrived at from the
 sample side rather than the container side, and it is computed from the ledger's own
 hop count rather than a second list.
 
-Two things it refuses. A protocol whose material-moving steps do not declare what they do
+2 things it refuses. A protocol whose material-moving steps do not declare what they do
 to identity is **refused rather than defaulted**, because defaulting to a passthrough would
 report an intact chain straight through the operation that destroys it. And a correctly
 tagged pool still carries an unmeasured error term: index misassignment is recorded with
@@ -397,7 +399,7 @@ real bug during development: every STAR step was citing `RUN_PCR_ENRICHMENT_ODTC
 when the whole-genome sequencing preparation run card actually gates on `RUN_SINGLE_COL_WGS_PREP_HHS`. The ledger was
 telling an operator to type a token that would have refused the run.
 
-Existence is not status, which is why it is the weaker of the two passes and not the one
+Existence is not status, which is why it is the weaker of the 2 passes and not the one
 that ships. A run card still on disk proves nothing about whether anyone watched it run,
 and it cannot catch `plr-tested` downgrading an operation to `written` while this package
 goes on calling it validated. The manifest can, and anybody can run that check.
@@ -406,7 +408,7 @@ What neither checker can reach is `evidence` -- whether an operator really watch
 thing run. That is prose about the physical world, which is why the evidence strings stay
 narrow and carry their own caveats.
 
-## Three things it refuses to do
+## 3 things it refuses to do
 
 1. **Let an instrument's reputation transfer to a step.** plr-tested has a validated
    whole-genome sequencing preparation addition and a validated PCR enrichment choreography; it has no validated bead cleanup
@@ -414,9 +416,9 @@ narrow and carry their own caveats.
    validated instrument. A federated step is supervised only when a run card for *that
    step* has been proven. The whole-genome sequencing leg that does count is dry-validated, and the ledger
    says so in the same breath: its wet form has never run.
-2. **Model only part of what would refuse a run.** `GuardedReplayer.setup()` has three
+2. **Model only part of what would refuse a run.** `GuardedReplayer.setup()` has 3
    preconditions, not one: coverage, an endpoint, and a transport a connection class can
-   open. `DEFAULT_TRANSPORT` is UNKNOWN for three of these instruments by design, so a
+   open. `DEFAULT_TRANSPORT` is UNKNOWN for some of these instruments by design, so a
    decode alone does not make one dialable.
 3. **Skip ahead.** The executor performs the zero-decode reads and stops at the first step
    needing a human, with a card naming the bench work that would remove the stop. A run
@@ -430,8 +432,8 @@ package cannot drift out of sync with the repo that actually does the reverse-en
 and a new playbook joins the lab with no edit. Install a plr-re that has the Integra
 VIAFLO 96 playbook and it registers itself, roles and all, and appears in the queue.
 
-That also means what you see depends on the plr-re you installed: `main` has five
-instruments today, and a branch with an unmerged playbook has six. An instrument this
+That also means what you see depends on the plr-re you installed: `main` has 5
+instruments today, and a branch with an unmerged playbook has 6. An instrument this
 package knows about but your plr-re does not costs out as unavailable rather than crashing.
 
 ## Reference protocols
@@ -462,7 +464,7 @@ controllers, behind their own `armed` and `allow_actuation` switches, with a hum
 present.
 
 Note also plr-tested's hard constraint, which any scheduler built on this must respect:
-one driver process per instrument. Two STAR clients raise `USBError [Errno 16] Resource
+one driver process per instrument. 2 STAR clients raise `USBError [Errno 16] Resource
 busy`, and on the ODTC the collision is quieter, because a second process re-registers the
 event receiver and silently steals the first one's callbacks.
 
@@ -489,11 +491,11 @@ pip install -e '.[dev]' && pytest
 - report an intact sample chain through a pooling step that destroyed attribution, or
   claim a pooled absorbance reading says something about one well.
 
-Two tests exist to keep the honesty from drifting quietly. One asserts that even a fully
+2 tests exist to keep the honesty from drifting quietly. One asserts that even a fully
 equipped workcell -- every camera, every calibration, every model -- still leaves
 destructive failures undetected, so nobody can reclassify an invisible failure into a
 visible one and declare the problem solved. The other asserts that custody gaps are derived
-from the ledger's own physical-hop computation rather than a parallel list, because two
+from the ledger's own physical-hop computation rather than a parallel list, because 2
 independent lists eventually disagree and nobody notices which is wrong.
 
 The doctor tests prove the checker itself catches a renamed run card and a stale token,
