@@ -1,5 +1,7 @@
 # autonomous-lab
 
+[![ci](https://github.com/di-omics/autonomous-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/di-omics/autonomous-lab/actions/workflows/ci.yml)
+
 Whether a lab can close a loop from hypothesis to evidence, and which stage breaks first.
 
 [plr-reverse-engineer](https://github.com/di-omics/plr-reverse-engineer) brings lab

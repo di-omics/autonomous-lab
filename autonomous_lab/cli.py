@@ -431,9 +431,9 @@ def _loop(args) -> int:
   if closure.closes:
     print("  This lab can close a hypothesis-to-evidence loop on this protocol.")
     return 0
-  print(f"  {len(closure.broken())} of 4 legs broken. The loop does not close.")
+  print(f"  {len(closure.broken())} of 4 stages broken. The loop does not close.")
   print(
-    "\n  Each leg implies different work: EXECUTE means reverse-engineering, MEASURE means\n"
+    "\n  Each stage implies different work: EXECUTE means reverse-engineering, MEASURE means\n"
     "  an instrument that returns a usable number, DECIDE means a detection path for the\n"
     "  failures that destroy material, RECORD means barcodes or an arm that reports."
   )
