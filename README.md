@@ -57,6 +57,9 @@ checkout wired in via `--plr-tested`:
 | manual | 4 of 18 | seating a cartridge, loading a flow cell, and 2 STAR steps nobody has written a validated script for |
 | broken | 1 of 18 | the run card exists, was run on the instrument, and failed |
 
+Without that checkout (it is private), `autonomous-lab ledger single_cell_genomics` reports
+3 automated, 8 blocked and 7 manual.
+
 **An unattended run reaches step 1 of 18 before it stops.** That number, not the 17%
 autonomy figure, is what "how automated is this lab" actually means: a read-only step near
 the end is only reachable if everything before it also ran. There are also 5 physical
@@ -76,7 +79,7 @@ The only real instrument contact available today is the AVITI run-folder read, U
 enumeration, and 2 socket probes. This tool exists to say that precisely, and to say
 what would change it.
 
-## Execution is one stage of 4
+## Execution is 1 stage of 4
 
 ```
 $ autonomous-lab loop single_cell_genomics
@@ -93,7 +96,7 @@ $ autonomous-lab loop single_cell_genomics
 ```
 
 4 stages, 4 different next actions. That is the whole reason not to collapse this into
-one autonomy percentage: EXECUTE means reverse-engineering, MEASURE means an instrument
+a single autonomy percentage: EXECUTE means reverse-engineering, MEASURE means an instrument
 that returns a usable number, DECIDE means a detection path for the failures that destroy
 material, RECORD means barcodes or an arm that reports. A lab tracking only autonomy spends
 all 4 budgets on the first one.
@@ -268,8 +271,8 @@ different indices into 96 wells and nothing reads back that they landed correctl
 sequencing still runs either way, and still returns data.
 
 **The only quantification is blind to the failure it should catch.** `read_absorbance`
-measures after pooling, so it reads 96 cells as one number. `bead_pellet_aspirated`
-destroys a single well; that moves the pooled value by about a ninety-sixth and fails no
+measures after pooling, so it reads 96 cells as a single number. `bead_pellet_aspirated`
+destroys a single well; that moves the pooled value by about 1/96 and fails no
 gate. The recovery layer already calls that failure silent. This says *why* -- and it is
 computed from the same protocol, not asserted alongside it. A tag makes attribution
 recoverable only to an instrument that can **read** the tag: the sequencer demultiplexes,
@@ -334,7 +337,7 @@ $ autonomous-lab gaps
 
 Ranked by instrument, not by command, and that is forced by the code rather than a
 presentation choice: plr-re's coverage gate is all-or-nothing across a map, so decoding a
-single command frees exactly zero steps. The unit of progress is a finished map, and a
+single command frees exactly 0 steps. The unit of progress is a finished map, and a
 per-command queue would be advice nobody could act on.
 
 ## Don't take my word for the hardware claims
@@ -419,7 +422,7 @@ narrow and carry their own caveats.
    step* has been proven. The whole-genome sequencing leg that does count is dry-validated, and the ledger
    says so in the same breath: its wet form has never run.
 2. **Model only part of what would refuse a run.** `GuardedReplayer.setup()` has 3
-   preconditions, not one: coverage, an endpoint, and a transport a connection class can
+   preconditions, not 1: coverage, an endpoint, and a transport a connection class can
    open. `DEFAULT_TRANSPORT` is UNKNOWN for some of these instruments by design, so a
    decode alone does not make one dialable.
 3. **Skip ahead.** The executor performs the zero-decode reads and stops at the first step
@@ -466,7 +469,7 @@ controllers, behind their own `armed` and `allow_actuation` switches, with a hum
 present.
 
 Note also plr-tested's hard constraint, which any scheduler built on this must respect:
-one driver process per instrument. 2 STAR clients raise `USBError [Errno 16] Resource
+1 driver process per instrument. 2 STAR clients raise `USBError [Errno 16] Resource
 busy`, and on the ODTC the collision is quieter, because a second process re-registers the
 event receiver and silently steals the first one's callbacks.
 
