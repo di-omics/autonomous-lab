@@ -116,6 +116,12 @@ each one is what keeps a status from reading as more than it is.
 The one `failed` operation is `tecan.read_absorbance`. Both `wet: true` operations are
 unproven -- one `written`, one `not_started`.
 
+2 of the 13 `validated` operations never met an instrument: `odtc.offline_checks` and
+`tecan.offline_checks` are driver checks, and their caveats say `Off-instrument`. The other
+11 ran on the physical liquid handler, heater-shaker, thermocycler and plate reader. The
+one-line definition of `validated` does not carry that exception, so read the caveats
+before counting hardware runs.
+
 ## Building a conforming checkout
 
 These are the three things the manifest asserts about the tree it describes:
