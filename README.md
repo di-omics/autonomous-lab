@@ -63,7 +63,7 @@ Without that checkout (it is private), `autonomous-lab ledger single_cell_genomi
 **An unattended run reaches step 1 of 18 before it stops.** That number, not the 17%
 autonomy figure, is what "how automated is this lab" actually means: a read-only step near
 the end is only reachable if everything before it also ran. There are also 5 physical
-plate hops that no amount of decoding removes -- only a plate mover does.
+plate hops that no amount of decoding removes: only a plate mover does.
 
 `broken` is its own row on purpose. The Tecan plate reader's absorbance run card is
 written and was run on the instrument, where it fails deterministically: `TimeoutError`
@@ -121,14 +121,14 @@ $ autonomous-lab qc single_cell_genomics --plr-tested ../plr-tested
 ```
 
 Those are 2 independent failures and both are reported. The first is loud: no number
-arrives, so the gate never fires. The second is quiet and survives fixing the first --
+arrives, so the gate never fires. The second is quiet and survives fixing the first:
 repair the Tecan tomorrow and the gate starts returning confident passes on libraries that
 are not there, because A260 is the wrong assay for picogram input no matter how well the
 reader works. **A gate that cannot fire makes a run look supervised when it is not**, and a
 gate reading the wrong assay is worse, because it looks like it fired.
 
-Thresholds carry the basis they rest on -- `in_house`, `vendor`, `literature`, `intuition`
--- and only in-house counts as validated. Vendor cutoffs are real evidence and are not
+Thresholds carry the basis they rest on (`in_house`, `vendor`, `literature`, `intuition`),
+and only in-house counts as validated. Vendor cutoffs are real evidence and are not
 evidence about *this* assay at *this* input, which is the entire difficulty of low-input
 work: the kit insert was established at nanograms and the sample is picograms.
 
@@ -147,7 +147,7 @@ downgrades it when the path does not exist. A failure whose plan says "the QC ga
 it" is undetected in practice when that gate is unsatisfiable.
 
 2 are worth reading in full. `bead_pellet_aspirated` destroys the sample completely and
-silently -- the beads carry the whole library, and every downstream step runs normally on
+silently: the beads carry the whole library, and every downstream step runs normally on
 an empty well. Its only detection paths are a camera this lab does not have and a
 quantification gate this lab cannot evaluate, so its effective latency is NEVER: the first
 evidence is a sequencing run that cost a flow cell to produce.
@@ -156,7 +156,7 @@ evidence is a sequencing run that cost a flow cell to produce.
 process against the ODTC and it re-registers the event receiver, silently stealing the
 first process's callbacks. Nothing raises. The first process waits forever for a
 thermal-complete event being delivered elsewhere. It is the cleanest example here of a
-failure no sensor catches, because it is not a physical event at all -- and it is why
+failure no sensor catches, because it is not a physical event at all, and it is why
 `ONE_PROCESS_PER_INSTRUMENT` is a hard constraint rather than a style rule.
 
 ### What a camera can and cannot ever do
@@ -178,7 +178,7 @@ examples of the failure and a measured sensitivity on held-out real failures, an
 structurally hard: failures are rare by design, and nobody photographs the run that went
 wrong at the moment it went wrong. A lab that wants vision QC has to start collecting
 failure images long before it has a model. A detector whose miss rate nobody has measured
-is not a safety device -- it is worse than none, because the operator stops looking.
+is not a safety device. It is worse than none, because the operator stops looking.
 
 ### Throughput: an honest refusal
 
@@ -191,7 +191,7 @@ $ autonomous-lab throughput single_cell_genomics
   18 of 18 steps have never been timed; a throughput number over them would be a guess.
 ```
 
-The scheduling model is real -- pipelined, with instruments serialized by the
+The scheduling model is real: pipelined, with instruments serialized by the
 one-process-per-instrument rule, so the busiest instrument sets the cycle time. It computes
 the moment durations exist. What it will not do is fill a gap with a plausible number and
 return a total that looks like an answer, because that total gets quoted and becomes a
@@ -216,7 +216,7 @@ $ autonomous-lab provenance single_cell_genomics
 
 Every event carries who attests to it: `confirmed` (an instrument reported it and the
 report was read), `witnessed` (a human attests), or `asserted` (software sent the command
-and nothing contradicted it). **Asserted is not evidence** -- it is a log line about intent,
+and nothing contradicted it). **Asserted is not evidence**: it is a log line about intent,
 and the easy version of a run ledger records intent and presents it as history. A dry run
 therefore produces a record containing no evidence at all, which is the correct and slightly
 uncomfortable result.
@@ -225,7 +225,7 @@ The chain is hash-linked, so an edit or a splice is detectable. That is tamper-e
 security: it proves the record was not changed after the fact and proves nothing about
 whether the events are true.
 
-Custody breaks at exactly the 5 physical hops the ledger already counts -- resolved from
+Custody breaks at exactly the 5 physical hops the ledger already counts, resolved from
 that same computation rather than a second list that could disagree. Between 2
 instruments a human carries the plate, no instrument observes the transfer, and the binding
 between the plate now on the deck and the record describing it rests on the human having
@@ -250,14 +250,15 @@ $ autonomous-lab lineage single_cell_genomics
       ends close this, decoding does not
 
   LINCHPIN  pcr_enrichment_round1_cleanup on star, attested: witnessed
-  BLIND MEASUREMENT  read_absorbance on tecan -- reads 96 cell(s) as one number
+  BLIND MEASUREMENT  read_absorbance on tecan
+      reads 96 cell(s) as one number ...
 ```
 
 The 2 graphs come apart at pooling. Material is `ADDRESSED` when each unit sits in its
 own well, `TAGGED` when units share a vessel but carry indices, and `BULK` or `MERGED`
 when neither holds. `BULK` and `MERGED` look identical in a tube and are opposite facts:
-bulk means identity never existed -- cells in a suspension were never individually known,
-and **the sort is what creates their identity** -- while merged means it existed and was
+bulk means identity never existed (cells in a suspension were never individually known,
+and **the sort is what creates their identity**), while merged means it existed and was
 thrown away. Pool 96 wells with no index first and no barcode reader, no camera, and no
 amount of decoding gets it back. That is the one failure in this repo that is permanent at
 the moment it happens.
@@ -273,7 +274,7 @@ sequencing still runs either way, and still returns data.
 **The only quantification is blind to the failure it should catch.** `read_absorbance`
 measures after pooling, so it reads 96 cells as a single number. `bead_pellet_aspirated`
 destroys a single well; that moves the pooled value by about 1/96 and fails no
-gate. The recovery layer already calls that failure silent. This says *why* -- and it is
+gate. The recovery layer already calls that failure silent. This says *why*, and it is
 computed from the same protocol, not asserted alongside it. A tag makes attribution
 recoverable only to an instrument that can **read** the tag: the sequencer demultiplexes,
 the plate reader looking at the same tube cannot, and only the sequencer is exempted.
@@ -305,22 +306,22 @@ $ autonomous-lab knowledge
 ```
 
 A written protocol is the subset of what an experienced scientist does that survived being
-written down. The rest -- when a result is real, when a sample is still recoverable, when a
-clean-looking plate should be thrown away -- lives in one head and is the thing that fails
+written down. The rest (when a result is real, when a sample is still recoverable, when a
+clean-looking plate should be thrown away) lives in one head and is the thing that fails
 to transfer when a lab automates.
 
 So it is written down, with the basis it rests on and whether this lab has validated it.
 Some are load-bearing and unvalidated, and recording that honestly is what makes them
 improvable; a judgment stored without its basis is indistinguishable from a rule.
 
-> `column_wise_failure_is_hardware` -- when wells fail in a column-wise pattern rather than
+> `column_wise_failure_is_hardware`: when wells fail in a column-wise pattern rather than
 > at random, stop and inspect the instrument before repeating any biology. Biology fails
 > randomly across a plate; hardware fails geometrically. Repeating the prep will reproduce
 > it exactly.
 
 Benchmarks are the other half: what a robot must prove before it is trusted with a task.
 An operation nobody has benchmarked is **untrusted by default**, which is the opposite of
-the usual convention and the correct one -- the absence of a measurement is not evidence of
+the usual convention and the correct one: the absence of a measurement is not evidence of
 adequacy. The STAR's dry motion is validated; its volumetric accuracy at the working volume
 has never been measured, and no camera retires that benchmark. It needs a calibration
 experiment.
@@ -369,7 +370,7 @@ a claim. So what travels here instead is the record. `evidence/manifest.json` is
 byte-identical copy of the machine-readable manifest `plr-tested` publishes and verifies in
 its own CI under its own rules. It carries operation names, run-card paths, confirm tokens,
 statuses, hosts, dates, evidence sentences and caveats, and none of the operator-owned
-inputs -- volumes, reagents, method values -- that made the source repo private.
+inputs (volumes, reagents, method values) that made the source repo private.
 `evidence/README.md` gives the full schema and what is left out.
 
 So `doctor` compares this package's claims against that record operation by operation: same
@@ -377,7 +378,7 @@ status, same run card, same confirm token. Where they disagree, the repo with th
 instrument wins, because it is the one with the operator. **Before this, `validated_ops`
 was an assertion about someone else's repo that only its own author could refute. Now it is
 a claim any reader can contradict, and CI does it on a schedule without anyone remembering
-to look.** A missing manifest is reported as a failure rather than skipped -- the absence of
+to look.** A missing manifest is reported as a failure rather than skipped: the absence of
 a check is not a pass.
 
 Writing the manifest immediately caught one: the ODTC and Tecan run cards gate on
@@ -409,7 +410,7 @@ that ships. A run card still on disk proves nothing about whether anyone watched
 and it cannot catch `plr-tested` downgrading an operation to `written` while this package
 goes on calling it validated. The manifest can, and anybody can run that check.
 
-What neither checker can reach is `evidence` -- whether an operator really watched the
+What neither checker can reach is `evidence`: whether an operator really watched the
 thing run. That is prose about the physical world, which is why the evidence strings stay
 narrow and carry their own caveats.
 
@@ -427,7 +428,7 @@ narrow and carry their own caveats.
    decode alone does not make one dialable.
 3. **Skip ahead.** The executor performs the zero-decode reads and stops at the first step
    needing a human, with a card naming the bench work that would remove the stop. A run
-   that faked a sort and then truthfully read a run folder would be worse than useless --
+   that faked a sort and then truthfully read a run folder would be worse than useless:
    it would look like a working pipeline.
 
 ## The registry derives itself
@@ -443,9 +444,9 @@ package knows about but your plr-re does not costs out as unavailable rather tha
 
 ## Reference protocols
 
-- `single_cell_genomics` -- Namocell sort, STAR whole-genome sequencing preparation, ODTC PCR enrichment round 1, STAR library
+- `single_cell_genomics`: Namocell sort, STAR whole-genome sequencing preparation, ODTC PCR enrichment round 1, STAR library
   prep, AVITI sequencing, run-folder readout.
-- `small_molecule_qc` -- VIAFLO 96 serial dilution, Biotage V-10 solvent removal, Agilent
+- `small_molecule_qc`: VIAFLO 96 serial dilution, Biotage V-10 solvent removal, Agilent
   6530 Q-TOF LC/MS.
 
 The genomics one quantifies the library on the plate reader before it pools and sequences,
@@ -463,7 +464,7 @@ declare, or consumes one nothing produces, is refused before it is costed.
 ## Safety
 
 This package schedules and reports. It never actuates. `run --armed` performs only the
-read-only operations -- enumerating a USB bus, probing a port, reading a run folder --
+read-only operations (enumerating a USB bus, probing a port, reading a run folder),
 and there is no flag that moves an instrument. Anything that does goes through plr-re's
 controllers, behind their own `armed` and `allow_actuation` switches, with a human
 present.
@@ -497,7 +498,7 @@ pip install -e '.[dev]' && pytest
   claim a pooled absorbance reading says something about one well.
 
 2 tests exist to keep the honesty from drifting quietly. One asserts that even a fully
-equipped workcell -- every camera, every calibration, every model -- still leaves
+equipped workcell (every camera, every calibration, every model) still leaves
 destructive failures undetected, so nobody can reclassify an invisible failure into a
 visible one and declare the problem solved. The other asserts that custody gaps are derived
 from the ledger's own physical-hop computation rather than a parallel list, because 2
