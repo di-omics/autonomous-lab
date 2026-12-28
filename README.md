@@ -2,20 +2,34 @@
 
 [![ci](https://github.com/di-omics/autonomous-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/di-omics/autonomous-lab/actions/workflows/ci.yml)
 
-Whether a lab can close a loop from hypothesis to evidence, and which stage breaks first.
+**How much of a real lab protocol runs unattended today, and what exactly blocks the rest?**
 
-[plr-reverse-engineer](https://github.com/di-omics/plr-reverse-engineer) brings lab
-instruments under PyLabRobot control one at a time.
-`plr-tested` *(private)* is the PyLabRobot code that has actually been run on real
-hardware. Its evidence manifest ships in this repo, so the status, run-card and
-confirm-token claims below can be checked with `autonomous-lab doctor` and no checkout.
+`autonomous-lab` answers by costing every step of a protocol against the code that exists for
+each instrument on the bench. For the single-cell genomics reference protocol, an unattended
+run reaches step 1 of 18, and the report names what stops it.
 
-This repository asks the question that only makes sense across all of them at once: given the instruments on the bench and the command sets decoded so
-far, how much of a real protocol runs unattended, and what exactly is blocking the rest?
+```
+pip install 'autonomous-lab @ git+https://github.com/di-omics/autonomous-lab'
 
-It answers by costing every step against the actual state of the code. Nothing here is
-asserted. The registry is derived from `plr_re.protocolmap.SEEDS`, verdicts are computed
-from the resolved `ProtocolMap`, and a step counts as automated only if its command is
+autonomous-lab loop single_cell_genomics        # can this lab close a loop? which stage breaks?
+
+autonomous-lab stock                            # every instrument, its role, how far its map is
+autonomous-lab ledger single_cell_genomics      # cost a protocol step by step
+autonomous-lab gaps                             # the RE queue, ranked by steps freed
+autonomous-lab doctor                           # check my hardware claims; needs nothing else
+autonomous-lab run single_cell_genomics         # run it as far as it honestly goes
+
+autonomous-lab qc single_cell_genomics          # can the QC gates be evaluated at all?
+autonomous-lab failures single_cell_genomics    # what goes wrong, and would anything notice?
+autonomous-lab vision                           # what a camera catches; what none ever will
+autonomous-lab throughput single_cell_genomics  # plates/day, or why that number does not exist
+autonomous-lab provenance single_cell_genomics  # what could be proven about a run afterwards
+autonomous-lab lineage single_cell_genomics     # which cell did this read come from?
+autonomous-lab knowledge                        # encoded expert judgment and robot benchmarks
+```
+
+Nothing here is asserted. The registry is derived from `plr_re.protocolmap.SEEDS`, verdicts are
+computed from the resolved `ProtocolMap`, and a step counts as automated only if its command is
 genuinely decoded. There is no field a protocol author can set to declare one.
 
 Executing the protocol is only the first of 4 things a lab must do. It also has to
@@ -23,25 +37,13 @@ Executing the protocol is only the first of 4 things a lab must do. It also has 
 enough to replay. Those 3 are usually assumed. Here they are computed, against the same
 evidence, and they fail for different reasons than execution does.
 
-```
-pip install 'autonomous-lab @ git+https://github.com/di-omics/autonomous-lab'
+The evidence comes from 2 other repositories:
 
-autonomous-lab loop single_cell_genomics      # can this lab close a loop? which stage breaks?
-
-autonomous-lab stock                          # every instrument, its role, how far its map is
-autonomous-lab ledger single_cell_genomics    # cost a protocol step by step
-autonomous-lab gaps                           # the RE queue, ranked by steps freed
-autonomous-lab doctor                         # check my hardware claims; needs nothing else
-autonomous-lab run single_cell_genomics       # run it as far as it honestly goes
-
-autonomous-lab qc single_cell_genomics        # can the QC gates be evaluated at all?
-autonomous-lab failures single_cell_genomics  # what goes wrong, and would anything notice?
-autonomous-lab vision                         # what a camera catches; what none ever will
-autonomous-lab throughput single_cell_genomics  # plates/day, or why that number does not exist
-autonomous-lab provenance single_cell_genomics  # what could be proven about a run afterwards
-autonomous-lab lineage single_cell_genomics   # which cell did this read come from?
-autonomous-lab knowledge                      # encoded expert judgment and robot benchmarks
-```
+- [plr-reverse-engineer](https://github.com/di-omics/plr-reverse-engineer) brings lab
+  instruments under PyLabRobot control one at a time.
+- `plr-tested` *(private)* is the PyLabRobot code that has actually been run on real
+  hardware. Its evidence manifest ships in this repo, so the status, run-card and
+  confirm-token claims below can be checked with `autonomous-lab doctor` and no checkout.
 
 ## What it reports today
 
