@@ -8,8 +8,8 @@
 each instrument on the bench. For the single-cell genomics reference protocol, an unattended
 run reaches step 1 of 18, and the report names what stops it.
 
-The report is computed from code and a published evidence record. This package does not move
-an instrument.
+The report is computed from code, and its hardware claims are checked against a published
+evidence record. This package does not move an instrument.
 
 ```
 pip install 'autonomous-lab @ git+https://github.com/di-omics/autonomous-lab'
