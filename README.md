@@ -20,7 +20,7 @@ autonomous-lab stock                            # every instrument, its role, ho
 autonomous-lab ledger single_cell_genomics      # cost a protocol step by step
 autonomous-lab gaps                             # the RE queue, ranked by steps freed
 autonomous-lab doctor                           # check my hardware claims; needs nothing else
-autonomous-lab run single_cell_genomics         # run it as far as it honestly goes
+autonomous-lab run single_cell_genomics         # run it as far as it goes today
 
 autonomous-lab qc single_cell_genomics          # can the QC gates be evaluated at all?
 autonomous-lab failures single_cell_genomics    # what goes wrong, and would anything notice?
@@ -80,7 +80,7 @@ on `ABSOLUTE MTP,Y=`, 2 of 2, and the reader has never returned an OD matrix. Ca
 would make a known defect look like unwritten work. One means do reverse-engineering; the
 other means debug a real failure. A planner needs to know which.
 
-The reason the numbers are this low is the honest one. Across all 5 reverse-engineered
+The numbers are this low for 1 reason. Across all 5 reverse-engineered
 instruments on plr-re's `main`, **0 of 45 seeded commands are decoded**. Not one of them can be driven
 headlessly, and plr-re's own coverage gate refuses an armed run against an incomplete map.
 The only instrument contact this code offers today is the AVITI run-folder read, USB
@@ -188,7 +188,7 @@ wrong at the moment it went wrong. A lab that wants vision QC has to start colle
 failure images long before it has a model. A detector whose miss rate nobody has measured
 is not a safety device. It is worse than none, because the operator stops looking.
 
-### Throughput: an honest refusal
+### Throughput: a refusal
 
 ```
 $ autonomous-lab throughput single_cell_genomics
@@ -319,7 +319,7 @@ clean-looking plate should be thrown away) lives in one head and is the thing th
 to transfer when a lab automates.
 
 So it is written down, with the basis it rests on and whether this lab has validated it.
-Some are load-bearing and unvalidated, and recording that honestly is what makes them
+Some are load-bearing and unvalidated, and recording that is what makes them
 improvable; a judgment stored without its basis is indistinguishable from a rule.
 
 > `column_wise_failure_is_hardware`: when wells fail in a column-wise pattern rather than
@@ -464,7 +464,7 @@ The genomics one pools the library, then quantifies the pool on the plate reader
 commits a flow cell, because that is what you actually do, and because skipping it would
 score better and be worth less.
 
-Both are written to be unflattering. They include the cartridge seating and the flow-cell
+Both include the cartridge seating and the flow-cell
 loading that a demo would quietly omit, because a plan that skipped them would produce a
 better number and be worth nothing.
 
@@ -508,7 +508,7 @@ pip install -e '.[dev]' && pytest
 - report an intact sample chain through a pooling step that destroyed attribution, or
   claim a pooled absorbance reading says something about one well.
 
-2 tests exist to keep the honesty from drifting quietly. One asserts that even a fully
+2 tests keep these limits from drifting quietly. One asserts that even a fully
 equipped workcell (every camera, every calibration, every model) still leaves
 destructive failures undetected, so nobody can reclassify an invisible failure into a
 visible one and declare the problem solved. The other asserts that custody gaps are derived

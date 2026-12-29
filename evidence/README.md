@@ -2,8 +2,9 @@
 
 `manifest.json` is a byte-identical copy of the evidence manifest published by
 `plr-tested` *(private)*: supervised physical-instrument run cards and observed failures,
-kept as evidence. Private because the work is high stakes, and a reader who cannot inspect
-the evidence should not be shown a claim resting on it.
+kept as evidence. The run cards themselves stay private. This manifest is the author's own
+record of them: a reader can check this repository's claims against the manifest, but cannot
+check the manifest against the run cards.
 
 That privacy created a problem this file solves. `autonomous_lab/registry.py` records which
 operations have met an instrument, and those records are hand-written prose about a repo
