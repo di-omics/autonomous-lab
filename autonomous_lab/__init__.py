@@ -14,8 +14,8 @@ unattended, and what exactly is blocking the rest?
 
 The answers are currently bleak, and that is the feature. Nothing here can flatter the
 lab: verdicts are computed from the resolved ProtocolMap, so a step is automated only if
-its command is genuinely decoded, and the reference protocols include the cartridge
-seating and flow-cell loading that a demo would quietly omit.
+its command is decoded or it is a read-only check that needs no decoding, and the reference
+protocols include the cartridge seating and flow-cell loading that a demo would quietly omit.
 
 Executing a protocol is only the first of four things a lab must do to close a loop, so
 five further layers ask whether the rest hold:

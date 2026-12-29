@@ -8,6 +8,9 @@
 each instrument on the bench. For the single-cell genomics reference protocol, an unattended
 run reaches step 1 of 18, and the report names what stops it.
 
+The report is computed from code and a published evidence record. This package does not move
+an instrument.
+
 ```
 pip install 'autonomous-lab @ git+https://github.com/di-omics/autonomous-lab'
 
@@ -28,9 +31,12 @@ autonomous-lab lineage single_cell_genomics     # which cell did this read come 
 autonomous-lab knowledge                        # encoded expert judgment and robot benchmarks
 ```
 
-Nothing here is asserted. The registry is derived from `plr_re.protocolmap.SEEDS`, verdicts are
-computed from the resolved `ProtocolMap`, and a step counts as automated only if its command is
-genuinely decoded. There is no field a protocol author can set to declare one.
+No step is automated by declaration. The registry is derived from `plr_re.protocolmap.SEEDS`,
+verdicts are computed from the resolved `ProtocolMap`, and a step counts as automated only if its
+command is decoded or it is a read-only check that needs no decoding. There is no field a protocol
+author can set to declare one. The protocols, failure modes, expert judgments and the claims about
+plr-tested run cards are written by hand. `autonomous-lab doctor` checks those run-card claims
+against the evidence manifest.
 
 Executing the protocol is only the first of 4 things a lab must do. It also has to
 **measure** a result that means something, **decide** what follows, and **record** it well
@@ -47,14 +53,14 @@ The evidence comes from 2 other repositories:
 
 ## What it reports today
 
-Costing the single-cell genomics reference protocol (Namocell sort -> STAR whole-genome sequencing ->
+Costing the single-cell genomics reference protocol (Namocell sort -> STAR whole-genome sequencing preparation ->
 ODTC PCR1 -> STAR library -> AVITI sequencing -> run-folder readout), with a plr-tested
 checkout wired in via `--plr-tested`:
 
 | | steps | |
 | --- | --- | --- |
-| automated | 3 of 18 | run headless today: 2 link preflights and the AVITI run-folder read |
-| supervised | 2 of 18 | a validated run card exists in plr-tested, gated on a confirm token and an operator |
+| automated | 3 of 18 | can run headless today: 2 link preflights and the AVITI run-folder read. Read-only code with device-free tests; hardware validation is pending |
+| supervised | 2 of 18 | a run card in plr-tested passed on the instrument with a person watching, dry (no liquid). Each run is gated on a confirm token and an operator |
 | blocked | 8 of 18 | the command is undecoded; the coverage gate refuses the run |
 | manual | 4 of 18 | seating a cartridge, loading a flow cell, and 2 STAR steps nobody has written a validated script for |
 | broken | 1 of 18 | the run card exists, was run on the instrument, and failed |
@@ -77,7 +83,7 @@ other means debug a real failure. A planner needs to know which.
 The reason the numbers are this low is the honest one. Across all 5 reverse-engineered
 instruments on plr-re's `main`, **0 of 45 seeded commands are decoded**. Not one of them can be driven
 headlessly, and plr-re's own coverage gate refuses an armed run against an incomplete map.
-The only real instrument contact available today is the AVITI run-folder read, USB
+The only instrument contact this code offers today is the AVITI run-folder read, USB
 enumeration, and 2 socket probes. This tool exists to say that precisely, and to say
 what would change it.
 
@@ -383,6 +389,9 @@ a claim any reader can contradict, and CI does it on a schedule without anyone r
 to look.** A missing manifest is reported as a failure rather than skipped: the absence of
 a check is not a pass.
 
+What a reader cannot check is that this copy still matches the private source. Refreshing it
+is a manual step, and CI here cannot see the source tree.
+
 Writing the manifest immediately caught one: the ODTC and Tecan run cards gate on
 `--confirm i-am-watching`, and this package had recorded them as having no gate at all.
 
@@ -422,7 +431,7 @@ narrow and carry their own caveats.
    whole-genome sequencing preparation addition and a validated PCR enrichment choreography; it has no validated bead cleanup
    and no validated library pooling. So those cost out as manual even though they name a
    validated instrument. A federated step is supervised only when a run card for *that
-   step* has been proven. The whole-genome sequencing leg that does count is dry-validated, and the ledger
+   step* has been proven. The whole-genome sequencing preparation leg that does count is dry-validated, and the ledger
    says so in the same breath: its wet form has never run.
 2. **Model only part of what would refuse a run.** `GuardedReplayer.setup()` has 3
    preconditions, not 1: coverage, an endpoint, and a transport a connection class can
@@ -451,9 +460,9 @@ package knows about but your plr-re does not costs out as unavailable rather tha
 - `small_molecule_qc`: VIAFLO 96 serial dilution, Biotage V-10 solvent removal, Agilent
   6530 Q-TOF LC/MS.
 
-The genomics one quantifies the library on the plate reader before it pools and sequences,
-because that is what you actually do, and because skipping it would score better and be
-worth less.
+The genomics one pools the library, then quantifies the pool on the plate reader before it
+commits a flow cell, because that is what you actually do, and because skipping it would
+score better and be worth less.
 
 Both are written to be unflattering. They include the cartridge seating and the flow-cell
 loading that a demo would quietly omit, because a plan that skipped them would produce a

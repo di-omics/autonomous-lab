@@ -130,7 +130,7 @@ SINGLE_CELL_GENOMICS = Protocol(
       produces=("library_plate",),
       transform=Transform.MERGE,
     ),
-    # You do not pool and sequence a library you have not quantified. This step is here
+    # You do not sequence a pooled library you have not quantified. This step is here
     # because a protocol that skipped it would produce a better autonomy number and be
     # worth less: the reader is the one instrument in this lab that has been driven and
     # still cannot do its actual job.
